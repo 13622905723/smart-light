@@ -59,12 +59,14 @@ func Initialize(env string) error {
 	// }
 	// 初始化日志
 	if config.LogSetting.Enable {
-		logger, err := initial.InitZap(false,
+		logger, err := initial.InitZap(
+			false,
 			config.LogSetting.Path,
 			config.LogSetting.MaxSize,
 			config.LogSetting.MaxBackups,
 			config.LogSetting.MaxAge,
-			config.LogSetting.Compress)
+			config.LogSetting.Compress,
+		)
 		if err != nil {
 			return err
 		}

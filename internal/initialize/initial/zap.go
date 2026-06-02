@@ -6,7 +6,7 @@ import (
 	"gopkg.in/natefinch/lumberjack.v2"
 )
 
-func InitZap(isDev bool, path string, maxSize int, maxBackups int, maxAge int, compress bool) (*zap.Logger, error) {
+func InitZap(isRelease bool, path string, maxSize int, maxBackups int, maxAge int, compress bool) (*zap.Logger, error) {
 	writer := zapcore.AddSync(&lumberjack.Logger{
 		Filename:   path,       // 日志文件路径
 		MaxSize:    maxSize,    // 单个日志文件最大尺寸(MB)
@@ -29,7 +29,7 @@ func InitZap(isDev bool, path string, maxSize int, maxBackups int, maxAge int, c
 		EncodeCaller:   zapcore.ShortCallerEncoder,
 	}
 	var core zapcore.Core
-	if !isDev {
+	if isRelease {
 		// json格式输出
 		core = zapcore.NewCore(
 			zapcore.NewJSONEncoder(encoderConfig),
@@ -40,7 +40,7 @@ func InitZap(isDev bool, path string, maxSize int, maxBackups int, maxAge int, c
 		core = zapcore.NewCore(
 			zapcore.NewConsoleEncoder(encoderConfig),
 			writer,
-			zapcore.InfoLevel,
+			zapcore.DebugLevel,
 		)
 	}
 
