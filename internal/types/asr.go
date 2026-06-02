@@ -1,5 +1,6 @@
 package types
 
+// 请求
 type AsrRequest struct {
 	FileURL       string   `json:"file_url" binding:"required" example:"https://example.com/audio.wav"`
 	LanguageHints []string `json:"language_hints" example:"zh"`
