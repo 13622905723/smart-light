@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FunASR Realtime Test</title>
+<style>
+  body { font-family: monospace; max-width: 800px; margin: 20px auto; padding: 0 16px; }
+  #log { background: #1a1a2e; color: #eee; padding: 16px; border-radius: 8px; height: 400px; overflow-y: auto; white-space: pre-wrap; }
+  .info { color: #4fc3f7; }
+  .result { color: #a5d6a7; }
+  .error { color: #ef9a9a; }
+  .final { color: #fff176; font-weight: bold; }
+  button { padding: 8px 20px; margin: 8px 4px; cursor: pointer; border: none; border-radius: 4px; font-size: 14px; }
+  .connect { background: #4caf50; color: #fff; }
+  .disconnect { background: #f44336; color: #fff; }
+  .send { background: #2196f3; color: #fff; }
+  input { padding: 8px; margin: 4px; width: 280px; border: 1px solid #555; border-radius: 4px; background: #2a2a3e; color: #eee; }
+  .controls { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  label { color: #aaa; font-size: 12px; min-width: 60px; }
+</style>
+</head>
+<body>
+<h2>FunASR Realtime WebSocket Test</h2>
+
+<div class="controls">
+  <label>WS URL:</label>
+  <input id="url" value="ws://127.0.0.1:8000/api/v1/asr/realtime" size="40">
+  <button class="connect" onclick="connect()">连接</button>
+  <button class="disconnect" onclick="disconnect()">断开</button>
+</div>
+<div class="controls">
+  <label>音频参数:</label>
+  <input id="format" value="pcm" size="6" title="pcm/wav/mp3/opus">
+  <input id="rate" value="16000" size="6" title="采样率">
+  <input id="lang" value="zh" size="6" title="语言 zh/en/ja">
+  <button class="send" onclick="sendInit()">发送Init</button>
+  <button class="send" id="micBtn" onclick="toggleMic()" style="background:#ff9800;color:#fff;">开始麦克风</button>
+  <button class="send" onclick="sendTestAudio()">发送测试音频</button>
+</div>
+
+<h3>日志</h3>
+<div id="log"></div>
+
+<script>
+let ws = null;
+let audioCtx = null;
+let micStream = null;
+let micNode = null;
+let scriptNode = null;
+let micActive = false;
+
+function log(msg, cls = 'info') {
+  const el = document.getElementById('log');
+  const time = new Date().toLocaleTimeString();
+  el.innerHTML += `<div class="${cls}">[${time}] ${msg}</div>`;
+  el.scrollTop = el.scrollHeight;
+}
+
+function connect() {
+  if (ws) ws.close();
+  const url = document.getElementById('url').value;
+  ws = new WebSocket(url);
+  ws.binaryType = 'arraybuffer';
+
+  ws.onopen = () => {
+    log('已连接', 'info');
+    sendInit();
+  };
+
+  ws.onmessage = (e) => {
+    if (typeof e.data === 'string') {
+      const msg = JSON.parse(e.data);
+      if (msg.event === 'task-started') log(`任务启动 task_id=${msg.task_id}`, 'info');
+      else if (msg.event === 'task-finished') log('任务完成', 'final');
+      else if (msg.event === 'task-failed') log(`失败: ${msg.code} ${msg.message}`, 'error');
+      else if (msg.event === 'error') log(`错误: ${msg.message}`, 'error');
+      else if (msg.event === 'result') {
+        log(msg.text, 'result');
+      }
+    }
+  };
+
+  ws.onclose = () => log('已断开', 'info');
+  ws.onerror = (e) => log('连接错误', 'error');
+}
+
+function disconnect() {
+  stopMic();
+  if (ws) ws.close();
+  ws = null;
+}
+
+function sendInit() {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return;
+  const params = {
+    format: document.getElementById('format').value,
+    sample_rate: parseInt(document.getElementById('rate').value),
+    language_hints: [document.getElementById('lang').value]
+  };
+  ws.send(JSON.stringify(params));
+  log('发送Init: ' + JSON.stringify(params), 'info');
+}
+
+async function toggleMic() {
+  const btn = document.getElementById('micBtn');
+  if (micActive) { stopMic(); btn.textContent = '开始麦克风'; btn.style.background = '#ff9800'; }
+  else {
+    try { await startMic(); btn.textContent = '停止麦克风'; btn.style.background = '#f44336'; }
+    catch(e) { log('麦克风错误: ' + e.message, 'error'); }
+  }
+}
+
+async function startMic() {
+  if (!ws || ws.readyState !== WebSocket.OPEN) { log('请先连接', 'error'); return; }
+  const rate = parseInt(document.getElementById('rate').value);
+
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: rate });
+  micStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+  const source = audioCtx.createMediaStreamSource(micStream);
+  const downMixer = audioCtx.createChannelMerger(1);
+
+  scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+  scriptNode.onaudioprocess = (e) => {
+    if (!micActive || !ws || ws.readyState !== WebSocket.OPEN) return;
+    const input = e.inputBuffer.getChannelData(0);
+    const pcm = new Int16Array(input.length);
+    for (let i = 0; i < input.length; i++) {
+      pcm[i] = Math.max(-32768, Math.min(32767, input[i] * 32767));
+    }
+    ws.send(pcm.buffer);
+  };
+
+  source.connect(scriptNode);
+  scriptNode.connect(audioCtx.destination);
+  micActive = true;
+  log('麦克风已开启 采样率=' + rate, 'info');
+}
+
+function stopMic() {
+  micActive = false;
+  if (scriptNode) { scriptNode.disconnect(); scriptNode = null; }
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  if (audioCtx) { audioCtx.close(); audioCtx = null; }
+  log('麦克风已关闭', 'info');
+}
+
+function sendTestAudio() {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return log('未连接', 'error');
+  const rate = parseInt(document.getElementById('rate').value);
+  const buf = new Int16Array(rate * 0.1);
+  for (let i = 0; i < buf.length; i++) buf[i] = Math.floor(Math.sin(2 * Math.PI * 440 * i / rate) * 16000 * 0.1);
+  ws.send(buf.buffer);
+  log(`发送测试PCM音频 ${buf.length} samples`, 'info');
+}
+
+window.onbeforeunload = () => disconnect();
+</script>
+</body>
+</html>
