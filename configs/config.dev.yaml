@@ -18,7 +18,7 @@ Redis:
 Gin:
   Enable: true
   Host: 0.0.0.0
-  Port: 8001
+  Port: 4873
   Log: #gin访问日志，是否写到文件
     Enable: false
     Path: "./log/access.log"
