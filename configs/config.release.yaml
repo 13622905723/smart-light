@@ -1,0 +1,72 @@
+# PG数据库配置
+Database:
+  Enable: true
+  User: czwd
+  Password: czwdb61QSJeGIS
+  Host: 139.159.162.189
+  Port: 5001
+  Database: "smart-light-dev"
+
+# Redis配置
+Redis:
+  Enable: true
+  Addr: 139.159.162.189:1337
+  Password: czwd@2023
+  db: 0
+
+# Gin配置
+Gin:
+  Enable: true
+  Host: 0.0.0.0
+  Port: 4873
+  Log: #gin访问日志，是否写到文件
+    Enable: false
+    Path: "./log/access.log"
+    MaxSize: 50 # 单个日志文件最大尺寸(MB)
+    MaxBackups: 5 # 最多保留 5 个备用日志文件
+    MaxAge: 30 # 最多保留 30 天日志文件
+    Compress: false # 是否压缩日志文件
+
+#jwt 配置
+Jwt:
+  Enable: false
+  AccessSecret: "access-secret-key-smart-light"
+  RefreshSecret: "refresh-secret-key-smart-light"
+
+#日志配置
+Log:
+  Enable: true
+  Path: "./log/logger.log"
+  MaxSize: 50 # 单个日志文件最大尺寸(MB)
+  MaxBackups: 5 # 最多保留 5 个备用日志文件
+  MaxAge: 30 # 最多保留 30 天日志文件
+  Compress: false # 是否压缩日志文件
+
+#Casbin配置
+Casbin:
+  Enable: true
+  ModelPath: "./configs/rbac_model.conf"
+
+#GLM OCR配置
+GlmOcr:
+  Enable: true
+  ApiKey: "8728a08949424d27983fa035e6c47453.UwZT9hUoaXTOurAz"
+  Model: "glm-ocr"
+
+#GLM Vision配置
+GlmVision:
+  Enable: false
+  ApiKey: "8728a08949424d27983fa035e6c47453.UwZT9hUoaXTOurAz"
+  Model: "glm-5v-turbo"
+
+#FunASR配置
+FunAsr:
+  Enable: true
+  ApiKey: "sk-6877b9e0eecf43b39aebed4976d631a1"
+  Model: "fun-asr"
+
+#FunASR Realtime配置
+FunAsrRealtime:
+  Enable: true
+  ApiKey: "sk-6877b9e0eecf43b39aebed4976d631a1"
+  Model: "fun-asr-realtime"
