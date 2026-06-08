@@ -11,12 +11,12 @@ import (
 )
 
 const (
-	defaultBaseURL      = "https://dashscope.aliyuncs.com/api/v1"
-	submitPath          = "/services/audio/asr/transcription"
-	defaultModel        = "fun-asr"
-	defaultPollInterval = 2 * time.Second
-	defaultPollTimeout  = 10 * time.Minute
-	requestTimeout      = 60 * time.Second
+	defaultBaseURL      = "https://dashscope.aliyuncs.com/api/v1" // 默认基础URL
+	submitPath          = "/services/audio/asr/transcription"     // 提交路径
+	defaultModel        = "fun-asr"                               // 默认模型
+	defaultPollInterval = 2 * time.Second                         // 轮询间隔
+	defaultPollTimeout  = 10 * time.Minute                        // 轮询超时
+	requestTimeout      = 60 * time.Second                        // 请求超时
 )
 
 type FunAsrClient struct {

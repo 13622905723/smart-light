@@ -11,8 +11,8 @@ import (
 )
 
 const (
-	defaultRealtimeWSSURL = "wss://dashscope.aliyuncs.com/api-ws/v1/inference"
-	defaultRealtimeModel  = "fun-asr-realtime"
+	defaultRealtimeWSSURL = "wss://dashscope.aliyuncs.com/api-ws/v1/inference" // 默认实时WSS URL
+	defaultRealtimeModel  = "fun-asr-realtime"                                 // 默认实时模型
 )
 
 type FunAsrRealtimeClient struct {

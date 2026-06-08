@@ -11,9 +11,9 @@ import (
 )
 
 const (
-	defaultChatBaseURL = "https://open.bigmodel.cn/api/paas/v4/chat/completions"
-	defaultVisionModel = "glm-5v-turbo"
-	defaultChatTimeout = 60 * time.Second
+	defaultChatBaseURL = "https://open.bigmodel.cn/api/paas/v4/chat/completions" // 默认聊天完成接口 URL
+	defaultVisionModel = "glm-5v-turbo"                                          // 默认视觉模型
+	defaultChatTimeout = 10 * time.Minute                                        // 默认聊天超时时间
 )
 
 type GlmVisionClient struct {

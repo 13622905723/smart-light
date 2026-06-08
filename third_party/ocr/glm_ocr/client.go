@@ -11,9 +11,9 @@ import (
 )
 
 const (
-	defaultBaseURL = "https://open.bigmodel.cn/api/paas/v4/layout_parsing"
-	defaultModel   = "glm-ocr"
-	requestTimeout = 30 * time.Second
+	defaultBaseURL = "https://open.bigmodel.cn/api/paas/v4/layout_parsing" // 默认BaseURL
+	defaultModel   = "glm-ocr"                                             // 默认模型
+	requestTimeout = 30 * time.Second                                      // 请求超时时间
 )
 
 type GlmOcrClient struct {

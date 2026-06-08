@@ -9,7 +9,7 @@ import (
 )
 
 var (
-	ApiV1RouterFns []func(r *gin.RouterGroup) // 组路由函数
+	ApiRouterFns []func(r *gin.RouterGroup) // 组路由函数
 )
 
 func Router(r *gin.Engine) {
@@ -26,9 +26,10 @@ func Router(r *gin.Engine) {
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler, ginSwagger.DocExpansion("none")))
 
 	// 注册 API 的路由
-	registerRouters(r, "/api", ApiV1RouterFns)
-
+	registerRouters(r, "/api", ApiRouterFns)
 }
+
+// 注册路由组
 func registerRouters(r *gin.Engine, groupPath string, routerFns []func(*gin.RouterGroup), handlers ...gin.HandlerFunc) {
 	rg := r.Group(groupPath, handlers...)
 	for _, fn := range routerFns {

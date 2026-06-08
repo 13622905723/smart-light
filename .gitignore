@@ -1,10 +1,30 @@
-# Binaries for programs and plugins
+# Binaries
 *.exe
 *.exe~
 *.dll
 *.so
 *.dylib
+
+# Test binary
+*.test
+
+# Coverage
+*.out
+
+# IDE
+.vscode/
+.idea/
+.qoder/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
 *.log
+log/
+
+# Media (time-limited local copies to avoid; server uses URLs)
 *.mp4
 *.mp3
 *.wav
@@ -13,15 +33,9 @@
 *.mov
 *.amr
 
-.qoder/
-.vscode/
+# Temp
+tmp/
+temp/
 
-
-# Test binary, built with `go test -c`
-*.test
-
-# Output of the go coverage tool, specifically when used with LiteIDE
-*.out
-
-# Dependency directories (remove the comment below to include it)
+# Dependency directories (uncomment if vendoring)
 # vendor/

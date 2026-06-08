@@ -6,7 +6,7 @@ import (
 )
 
 func init() {
-	ApiV1RouterFns = append(ApiV1RouterFns, registerOcrRouter)
+	ApiRouterFns = append(ApiRouterFns, registerOcrRouter)
 }
 
 func registerOcrRouter(r *gin.RouterGroup) {
