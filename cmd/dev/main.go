@@ -10,7 +10,7 @@ import (
 // @title 智能灯API文档
 // @version 0.0.1版本
 // @description 智能灯API文档。<br/><br/> <b>注意：开发和生产环境不支持调用测试，只查看文档。</b>
-// @host 127.0.0.1:8000
+// @host 127.0.0.1:4873
 // @BasePath /
 func main() {
 	if err := initialize.Initialize("dev"); err != nil {
