@@ -21,6 +21,7 @@ type SplitRule struct {
 	Cols      int
 }
 
+// 分割指定规则
 var splitRules = []SplitRule{
 	{MinWidth: 2048, MinHeight: 2048, Rows: 3, Cols: 3},
 	{MinWidth: 1024, MinHeight: 1024, Rows: 2, Cols: 2},
@@ -29,15 +30,18 @@ var splitRules = []SplitRule{
 	{MinWidth: 0, MinHeight: 0, Rows: 1, Cols: 1},
 }
 
+// MatchSplitRule 根据图像尺寸匹配分割规则
 func MatchSplitRule(width, height int) (rows, cols int) {
 	for _, rule := range splitRules {
 		if width >= rule.MinWidth && height >= rule.MinHeight {
 			return rule.Rows, rule.Cols
 		}
 	}
+	// 没有匹配的规则，返回默认值
 	return 1, 1
 }
 
+// DownloadImage 下载图像
 func DownloadImage(ctx context.Context, imageURL string) (image.Image, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, imageURL, nil)
 	if err != nil {
@@ -67,6 +71,7 @@ func DownloadImage(ctx context.Context, imageURL string) (image.Image, error) {
 	return img, nil
 }
 
+// SplitImage 根据指定的行数和列数分割图像
 func SplitImage(img image.Image, rows, cols int) []image.Image {
 	bounds := img.Bounds()
 	imgW := bounds.Dx()
@@ -98,14 +103,16 @@ func SplitImage(img image.Image, rows, cols int) []image.Image {
 	return blocks
 }
 
+// EncodeBase64DataURL 将图像编码为 Base64 数据 URL
 func EncodeBase64DataURL(img image.Image) (string, error) {
 	var buf bytes.Buffer
 	if err := png.Encode(&buf, img); err != nil {
 		return "", fmt.Errorf("encode png: %w", err)
 	}
-	return base64.StdEncoding.EncodeToString(buf.Bytes()), nil
+	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(buf.Bytes()), nil
 }
 
+// SplitAndEncode 下载图像并分割编码为 Base64 数据 URL
 func SplitAndEncode(ctx context.Context, imageURL string) ([]string, int, int, error) {
 	img, err := DownloadImage(ctx, imageURL)
 	if err != nil {

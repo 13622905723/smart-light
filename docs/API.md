@@ -34,6 +34,7 @@
 | 4003  | 请重新登录（RefreshToken 过期） |
 | 5001  | 服务器内部错误                |
 | 10001 | 图片文字识别失败               |
+| 10002 | 图片切分失败                  |
 | 20001 | 语音识别任务提交失败             |
 | 20002 | 语音识别任务查询失败             |
 | 20003 | 语音识别转换失败               |
@@ -45,7 +46,7 @@
 
 ### 2.1 POST /api/v1/ocr/recognize
 
-调用 GLM-5V-Turbo 视觉模型识别图片中的文字内容。
+传图片公网 URL，调用 GLM OCR 模型识别图片中的文字内容。服务端会根据图片尺寸自动切分为多块分别识别后合并（可通过参数关闭）。
 
 **请求示例：**
 
@@ -57,9 +58,54 @@ curl -X POST http://127.0.0.1:8000/api/v1/ocr/recognize \
 
 **请求参数（JSON Body）：**
 
-| 字段        | 类型     | 必填  | 说明                           |
-| --------- | ------ | --- | ---------------------------- |
-| image_url | string | 是   | 图片公网 URL，支持 PNG / JPG / WEBP |
+| 字段            | 类型     | 必填  | 说明                                                |
+| ------------- | ------ | --- | ------------------------------------------------- |
+| image_url     | string | 是   | 图片公网 URL，支持 PNG / JPG / WEBP                      |
+
+**响应示例（成功）：**
+
+```json
+{
+  "code": 0,
+  "message": "请求成功",
+  "data": {
+    "text": "这是图片中识别出的文字内容"
+  }
+}
+```
+
+**响应字段（data）：**
+
+| 字段   | 类型     | 说明     |
+| ---- | ------ | ------ |
+| text | string | 识别出的文字 |
+
+**错误示例：**
+
+```json
+{
+  "code": 4001,
+  "message": "参数有误",
+  "data": null
+}
+```
+
+### 2.2 POST /api/v1/ocr/recognize_upload
+
+直接上传图片文件，调用 GLM OCR 模型识别文字内容。本接口不做自动切分，整张直接识别。
+
+**请求示例：**
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/ocr/recognize_upload \
+  -F "file=@/path/to/photo.png"
+```
+
+**请求参数（multipart/form-data）：**
+
+| 字段   | 类型   | 必填  | 说明                |
+| ---- | ---- | --- | ----------------- |
+| file | file | 是   | 图片文件，支持 PNG/JPG/JPEG |
 
 **响应示例（成功）：**
 
@@ -300,9 +346,10 @@ ws://127.0.0.1:8000/api/v1/asr/realtime
 
 ## 附录：接口速查
 
-| 方法   | 路径                       | 协议        | 说明                                  |
-| ---- | ------------------------ | --------- | ----------------------------------- |
-| POST | `/api/v1/ocr/recognize`  | HTTP      | 图片文字识别                              |
-| POST | `/api/v1/asr/transcribe` | HTTP      | 音频文件转文本（同步）                         |
-| GET  | `/api/v1/asr/realtime`   | WebSocket | 实时语音识别流 |
-| GET  | `/swagger/*any`          | HTTP      | Swagger 文档                          |
+| 方法   | 路径                                | 协议        | 说明             |
+| ---- | --------------------------------- | --------- | -------------- |
+| POST | `/api/v1/ocr/recognize`           | HTTP      | 图片文字识别（URL）    |
+| POST | `/api/v1/ocr/recognize_upload`    | HTTP      | 图片文字识别（上传文件）   |
+| POST | `/api/v1/asr/transcribe`          | HTTP      | 音频文件转文本（同步）    |
+| GET  | `/api/v1/asr/realtime`            | WebSocket | 实时语音识别流        |
+| GET  | `/swagger/*any`                   | HTTP      | Swagger 文档     |

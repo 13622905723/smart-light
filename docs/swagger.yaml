@@ -111,4 +111,30 @@ paths:
       summary: 图片文字识别
       tags:
       - ocr文字识别
+  /api/v1/ocr/recognize_upload:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 直接上传图片文件，识别并提取图片中的文字内容。
+      parameters:
+      - description: 图片文件
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 识别成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Result'
+            - properties:
+                data:
+                  $ref: '#/definitions/types.OcrResponse'
+              type: object
+      summary: 图片文字识别（上传图片）
+      tags:
+      - ocr文字识别
 swagger: "2.0"

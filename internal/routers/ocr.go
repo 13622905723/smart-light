@@ -14,5 +14,6 @@ func registerOcrRouter(r *gin.RouterGroup) {
 	ocr := r.Group("/v1/ocr")
 	{
 		ocr.POST("/recognize", ocrHandler.Recognize)
+		ocr.POST("/recognize_upload", ocrHandler.RecognizeUpload)
 	}
 }

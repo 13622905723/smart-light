@@ -2,7 +2,11 @@ package services
 
 import (
 	"context"
+	"encoding/base64"
+	"fmt"
+	"mime/multipart"
 	"strings"
+	"sync"
 
 	"gitee.com/czwd_1/smart-light/internal/config"
 	"gitee.com/czwd_1/smart-light/internal/ecode"
@@ -13,8 +17,12 @@ import (
 	"go.uber.org/zap"
 )
 
+// 最大并发控制
+var MaxOcrConcurrency = 2
+
 type OcrService interface {
 	Recognize(ctx context.Context, param *types.OcrRequest) (*types.OcrResponse, error)
+	RecognizeUpload(ctx context.Context, file *multipart.FileHeader) (*types.OcrResponse, error)
 }
 
 type ocrServiceImpl struct {
@@ -38,14 +46,42 @@ func (s *ocrServiceImpl) Recognize(ctx context.Context, param *types.OcrRequest)
 		return nil, nil
 	}
 
-	return s.splitRecognize(ctx, param)
+	return s.directRecognize(ctx, param.ImageURL)
+
+	// 后续调用（需要优化）
+	// return s.splitRecognize(ctx, param)
+}
+
+func (s *ocrServiceImpl) RecognizeUpload(ctx context.Context, file *multipart.FileHeader) (*types.OcrResponse, error) {
+	if file == nil {
+		return nil, nil
+	}
+	if s.glmOcrClient == nil {
+		return nil, nil
+	}
+
+	// 读取文件内容
+	fileContent, err := file.Open()
+	if err != nil {
+		return nil, ecode.ErrOcrTranscribeImageFailed
+	}
+	defer fileContent.Close()
+	// 将文件内容读取到字节切片中
+	fileBytes := make([]byte, file.Size)
+	_, err = fileContent.Read(fileBytes)
+	if err != nil {
+		return nil, ecode.ErrOcrTranscribeImageFailed
+	}
+	// 生成base64字符串，格式为：data:[content-type];base64,[base64编码]
+	base64File := "data:" + file.Header.Get("Content-Type") + ";base64," + base64.StdEncoding.EncodeToString(fileBytes)
+	fmt.Println(file.Header.Get("Content-Type"))
+	return s.directRecognize(ctx, base64File)
 }
 
 func (s *ocrServiceImpl) directRecognize(ctx context.Context, file string) (*types.OcrResponse, error) {
 	resp, err := s.glmOcrClient.Recognize(ctx, file)
 	if err != nil {
 		global.G_logger.Error("ocr recognize failed",
-			zap.String("file", file),
 			zap.Error(err),
 		)
 		return nil, ecode.ErrOcrTranscribeImageFailed
@@ -57,16 +93,18 @@ func (s *ocrServiceImpl) directRecognize(ctx context.Context, file string) (*typ
 }
 
 func (s *ocrServiceImpl) splitRecognize(ctx context.Context, param *types.OcrRequest) (*types.OcrResponse, error) {
+	// 分割图片
 	dataURLs, rows, cols, err := imageutil.SplitAndEncode(ctx, param.ImageURL)
 	if err != nil {
 		global.G_logger.Error("ocr split failed, fallback to direct",
 			zap.String("image_url", param.ImageURL),
 			zap.Error(err),
 		)
-		return s.directRecognize(ctx, param.ImageURL)
+		// return s.directRecognize(ctx, param.ImageURL)
 	}
 
 	n := rows * cols
+	// 没有分割，直接整张识别
 	if n == 1 {
 		return s.directRecognize(ctx, dataURLs[0])
 	}
@@ -78,19 +116,35 @@ func (s *ocrServiceImpl) splitRecognize(ctx context.Context, param *types.OcrReq
 		zap.Int("blocks", n),
 	)
 
+	sem := make(chan struct{}, MaxOcrConcurrency)
+	results := make([]string, n)
+	var wg sync.WaitGroup
 	var parts []string
+
 	for i := 0; i < n; i++ {
-		resp, err := s.glmOcrClient.Recognize(ctx, dataURLs[i])
-		if err != nil {
-			global.G_logger.Error("ocr block recognize failed",
-				zap.Int("block", i),
-				zap.Int("total", n),
-				zap.Error(err),
-			)
-			continue
-		}
-		if resp.MdResults != "" {
-			parts = append(parts, resp.MdResults)
+		wg.Add(1)
+		go func(idx int, file string) {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+
+			resp, err := s.glmOcrClient.Recognize(ctx, file)
+			if err != nil {
+				global.G_logger.Error("ocr block recognize failed",
+					zap.Int("block", idx),
+					zap.Int("total", n),
+					zap.Error(err),
+				)
+				return
+			}
+			results[idx] = resp.MdResults
+		}(i, dataURLs[i])
+	}
+	wg.Wait()
+
+	for _, r := range results {
+		if r != "" {
+			parts = append(parts, r)
 		}
 	}
 

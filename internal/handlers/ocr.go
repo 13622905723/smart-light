@@ -10,6 +10,7 @@ import (
 
 type OcrHandler interface {
 	Recognize(c *gin.Context)
+	RecognizeUpload(c *gin.Context)
 }
 
 type ocrHandler struct {
@@ -38,6 +39,30 @@ func (h *ocrHandler) Recognize(c *gin.Context) {
 	}
 
 	result, err := h.service.Recognize(c, req)
+	if err != nil {
+		response.Failed(c, err.Error(), nil)
+		return
+	}
+
+	response.Success(c, result)
+}
+
+// @Summary 图片文字识别（上传图片）
+// @Description 直接上传图片文件，识别并提取图片中的文字内容。
+// @Tags ocr文字识别
+// @Accept multipart/form-data
+// @Produce json
+// @Param file formData file true "图片文件"
+// @Success 200 {object} response.Result{data=types.OcrResponse} "识别成功"
+// @Router /api/v1/ocr/recognize_upload [post]
+func (h *ocrHandler) RecognizeUpload(c *gin.Context) {
+	file, err := c.FormFile("file")
+	if err != nil {
+		response.Failed(c, ecode.InvalidParam.Error(), nil)
+		return
+	}
+
+	result, err := h.service.RecognizeUpload(c, file)
 	if err != nil {
 		response.Failed(c, err.Error(), nil)
 		return
