@@ -17,6 +17,7 @@ func main() {
 		panic(err)
 	}
 
+	// gin.SetMode(gin.ReleaseMode)
 	r := gin.Default()
 	routers.Router(r)
 	r.Run(config.WebSetting.Host + ":" + config.WebSetting.Port)
