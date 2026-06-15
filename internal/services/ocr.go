@@ -3,14 +3,13 @@ package services
 import (
 	"context"
 	"encoding/base64"
-	"fmt"
 	"mime/multipart"
 	"strings"
 	"sync"
 
 	"gitee.com/czwd_1/smart-light/internal/config"
 	"gitee.com/czwd_1/smart-light/internal/ecode"
-	"gitee.com/czwd_1/smart-light/internal/global"
+	"gitee.com/czwd_1/smart-light/internal/pkg/global"
 	"gitee.com/czwd_1/smart-light/internal/pkg/imageutil"
 	"gitee.com/czwd_1/smart-light/internal/types"
 	"gitee.com/czwd_1/smart-light/third_party/ocr/glm_ocr"
@@ -74,7 +73,6 @@ func (s *ocrServiceImpl) RecognizeUpload(ctx context.Context, file *multipart.Fi
 	}
 	// 生成base64字符串，格式为：data:[content-type];base64,[base64编码]
 	base64File := "data:" + file.Header.Get("Content-Type") + ";base64," + base64.StdEncoding.EncodeToString(fileBytes)
-	fmt.Println(file.Header.Get("Content-Type"))
 	return s.directRecognize(ctx, base64File)
 }
 
@@ -121,7 +119,7 @@ func (s *ocrServiceImpl) splitRecognize(ctx context.Context, param *types.OcrReq
 	var wg sync.WaitGroup
 	var parts []string
 
-	for i := 0; i < n; i++ {
+	for i := range n {
 		wg.Add(1)
 		go func(idx int, file string) {
 			defer wg.Done()

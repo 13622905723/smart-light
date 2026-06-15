@@ -231,7 +231,7 @@ const docTemplate = `{
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "0.0.1版本",
-	Host:             "127.0.0.1:8000",
+	Host:             "127.0.0.1:4873",
 	BasePath:         "/",
 	Schemes:          []string{},
 	Title:            "智能灯API文档",

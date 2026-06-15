@@ -6,7 +6,7 @@
         "contact": {},
         "version": "0.0.1版本"
     },
-    "host": "127.0.0.1:8000",
+    "host": "127.0.0.1:4873",
     "basePath": "/",
     "paths": {
         "/api/v1/asr/realtime": {

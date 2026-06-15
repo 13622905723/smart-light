@@ -2,8 +2,8 @@ package initialize
 
 import (
 	"gitee.com/czwd_1/smart-light/internal/config"
-	"gitee.com/czwd_1/smart-light/internal/global"
-	"gitee.com/czwd_1/smart-light/internal/initialize/initial"
+	"gitee.com/czwd_1/smart-light/internal/pkg/global"
+	"gitee.com/czwd_1/smart-light/internal/pkg/logger"
 )
 
 func Initialize(env string) error {
@@ -57,9 +57,11 @@ func Initialize(env string) error {
 
 	// 	gin.DefaultWriter = io.MultiWriter(logFile)
 	// }
+
 	// 初始化日志
 	if config.LogSetting.Enable {
-		logger, err := initial.InitZap(
+		//
+		logger, err := logger.InitZap(
 			false,
 			config.LogSetting.Path,
 			config.LogSetting.MaxSize,

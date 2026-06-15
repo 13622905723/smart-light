@@ -5,7 +5,7 @@ import (
 
 	"gitee.com/czwd_1/smart-light/internal/config"
 	"gitee.com/czwd_1/smart-light/internal/ecode"
-	"gitee.com/czwd_1/smart-light/internal/global"
+	"gitee.com/czwd_1/smart-light/internal/pkg/global"
 	"gitee.com/czwd_1/smart-light/internal/pkg/response"
 	"gitee.com/czwd_1/smart-light/internal/services"
 	"gitee.com/czwd_1/smart-light/internal/types"
@@ -75,6 +75,7 @@ func (h *asrHandler) Realtime(c *gin.Context) {
 		return
 	}
 
+	//
 	_, msg, err := conn.ReadMessage()
 	if err != nil {
 		global.G_logger.Debug("asr realtime init read failed", zap.Error(err))

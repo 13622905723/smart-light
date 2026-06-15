@@ -7,7 +7,7 @@ import (
 
 	"gitee.com/czwd_1/smart-light/internal/config"
 	"gitee.com/czwd_1/smart-light/internal/ecode"
-	"gitee.com/czwd_1/smart-light/internal/global"
+	"gitee.com/czwd_1/smart-light/internal/pkg/global"
 	"gitee.com/czwd_1/smart-light/internal/types"
 	"gitee.com/czwd_1/smart-light/third_party/asr/funasr"
 	realtime "gitee.com/czwd_1/smart-light/third_party/asr_realtime/fun_asr_realtime"

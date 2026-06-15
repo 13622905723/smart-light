@@ -8,7 +8,6 @@ import (
 func init() {
 	ApiRouterFns = append(ApiRouterFns, registerOcrRouter)
 }
-
 func registerOcrRouter(r *gin.RouterGroup) {
 	ocrHandler := handlers.NewOcrHandler()
 	ocr := r.Group("/v1/ocr")
