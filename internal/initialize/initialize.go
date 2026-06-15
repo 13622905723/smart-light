@@ -12,7 +12,6 @@ func Initialize(env string) error {
 	if err = config.SetupSetting(env); err != nil {
 		return err
 	}
-
 	// // Postgresql数据库连接
 	// if config.DatabaseSetting.Enable {
 	// 	db, sql, err := initial.ConnectPostgresql(
@@ -60,7 +59,6 @@ func Initialize(env string) error {
 
 	// 初始化日志
 	if config.LogSetting.Enable {
-		//
 		logger, err := logger.InitZap(
 			false,
 			config.LogSetting.Path,

@@ -75,7 +75,7 @@ func (h *asrHandler) Realtime(c *gin.Context) {
 		return
 	}
 
-	//
+	// 首条消息为初始化参数
 	_, msg, err := conn.ReadMessage()
 	if err != nil {
 		global.G_logger.Debug("asr realtime init read failed", zap.Error(err))

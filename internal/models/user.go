@@ -18,6 +18,7 @@ func (User) TableName() string {
 	return "users"
 }
 
+// UserStatus 用户状态
 const (
 	UserStatusNormal   int8 = 1 // 用户状态-正常
 	UserStatusDisabled int8 = 2 // 用户状态-禁用
