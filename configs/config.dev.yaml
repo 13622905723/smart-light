@@ -1,6 +1,6 @@
 # PG数据库配置
 Database:
-  Enable: true
+  Enable: false
   User: czwd
   Password: czwdb61QSJeGIS
   Host: 139.159.162.189
@@ -9,14 +9,14 @@ Database:
 
 # Redis配置
 Redis:
-  Enable: true
+  Enable: false
   Addr: 139.159.162.189:1337
   Password: czwd@2023
   db: 0
 
 # Gin配置
 Gin:
-  Enable: true
+  Enable: false
   Host: 0.0.0.0
   Port: 4873
   Log: #gin访问日志，是否写到文件
@@ -44,7 +44,7 @@ Log:
 
 #Casbin配置
 Casbin:
-  Enable: true
+  Enable: false
   ModelPath: "./configs/rbac_model.conf"
 
 #GLM OCR配置

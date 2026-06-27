@@ -84,7 +84,7 @@ func (s *ocrServiceImpl) RecognizeUpload(ctx context.Context, file *multipart.Fi
 	if err != nil {
 		return nil, ecode.ErrOcrTranscribeImageFailed
 	}
-	// 保存文件到 ../upload/images/
+	// 保存文件到 upload/images/
 	uploadDir := filepath.Join("upload", "images")
 	if err := os.MkdirAll(uploadDir, os.ModePerm); err != nil {
 		global.G_logger.Error("create upload dir failed", zap.Error(err))
