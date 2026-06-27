@@ -3,7 +3,11 @@ package services
 import (
 	"context"
 	"encoding/base64"
+	"fmt"
+	"io"
 	"mime/multipart"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 
@@ -44,6 +48,11 @@ func (s *ocrServiceImpl) Recognize(ctx context.Context, param *types.OcrRequest)
 	if s.glmOcrClient == nil {
 		return nil, nil
 	}
+	// 图片格式只能是png
+	if !strings.HasSuffix(param.ImageURL, ".png") {
+		global.G_logger.Error("unsupported image format", zap.String("image_url", param.ImageURL))
+		return nil, ecode.ErrOcrImageFormatNotSupported
+	}
 
 	return s.directRecognize(ctx, param.ImageURL)
 
@@ -58,6 +67,11 @@ func (s *ocrServiceImpl) RecognizeUpload(ctx context.Context, file *multipart.Fi
 	if s.glmOcrClient == nil {
 		return nil, nil
 	}
+	// 图片格式只能是png
+	if !strings.HasSuffix(file.Filename, ".png") {
+		fmt.Printf("unsupported image format: %s\n", file.Filename)
+		return nil, ecode.ErrOcrImageFormatNotSupported
+	}
 
 	// 读取文件内容
 	fileContent, err := file.Open()
@@ -66,11 +80,22 @@ func (s *ocrServiceImpl) RecognizeUpload(ctx context.Context, file *multipart.Fi
 	}
 	defer fileContent.Close()
 	// 将文件内容读取到字节切片中
-	fileBytes := make([]byte, file.Size)
-	_, err = fileContent.Read(fileBytes)
+	fileBytes, err := io.ReadAll(fileContent)
 	if err != nil {
 		return nil, ecode.ErrOcrTranscribeImageFailed
 	}
+	// 保存文件到 ../upload/images/
+	uploadDir := filepath.Join("upload", "images")
+	if err := os.MkdirAll(uploadDir, os.ModePerm); err != nil {
+		global.G_logger.Error("create upload dir failed", zap.Error(err))
+		return nil, ecode.ErrOcrTranscribeImageFailed
+	}
+	savePath := filepath.Join(uploadDir, file.Filename)
+	if err := os.WriteFile(savePath, fileBytes, 0644); err != nil {
+		global.G_logger.Error("save uploaded file failed", zap.String("path", savePath), zap.Error(err))
+		return nil, ecode.ErrOcrTranscribeImageFailed
+	}
+
 	// 生成base64字符串，格式为：data:[content-type];base64,[base64编码]
 	base64File := "data:" + file.Header.Get("Content-Type") + ";base64," + base64.StdEncoding.EncodeToString(fileBytes)
 	return s.directRecognize(ctx, base64File)

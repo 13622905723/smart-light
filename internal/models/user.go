@@ -11,7 +11,7 @@ type User struct {
 	Name     string `gorm:"column:name;comment:用户名"`
 	Account  string `gorm:"column:account;comment:账号"`
 	Password string `gorm:"column:password;comment:密码"`
-	Status   int8   `gorm:"column:status;comment:状态 1-正常 2-禁用"`
+	Status   int8   `gorm:"column:status;comment:状态"`
 }
 
 func (User) TableName() string {

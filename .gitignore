@@ -23,6 +23,7 @@ Thumbs.db
 # Logs
 *.log
 log/
+upload/
 
 # Media (time-limited local copies to avoid; server uses URLs)
 *.mp4
