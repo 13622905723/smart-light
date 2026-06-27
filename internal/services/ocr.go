@@ -53,8 +53,13 @@ func (s *ocrServiceImpl) Recognize(ctx context.Context, param *types.OcrRequest)
 		global.G_logger.Error("unsupported image format", zap.String("image_url", param.ImageURL))
 		return nil, ecode.ErrOcrImageFormatNotSupported
 	}
+	resp, err := s.directRecognize(ctx, param.ImageURL)
+	if err != nil {
+		return nil, ecode.ErrOcrTranscribeImageFailed
+	}
+	return resp, nil
 
-	return s.directRecognize(ctx, param.ImageURL)
+	//return s.directRecognize(ctx, param.ImageURL)
 
 	// 后续调用（需要优化）
 	// return s.splitRecognize(ctx, param)
@@ -98,7 +103,11 @@ func (s *ocrServiceImpl) RecognizeUpload(ctx context.Context, file *multipart.Fi
 
 	// 生成base64字符串，格式为：data:[content-type];base64,[base64编码]
 	base64File := "data:" + file.Header.Get("Content-Type") + ";base64," + base64.StdEncoding.EncodeToString(fileBytes)
-	return s.directRecognize(ctx, base64File)
+	resp, err := s.directRecognize(ctx, base64File)
+	if err != nil {
+		return nil, ecode.ErrOcrTranscribeImageFailed
+	}
+	return resp, nil
 }
 
 func (s *ocrServiceImpl) directRecognize(ctx context.Context, file string) (*types.OcrResponse, error) {

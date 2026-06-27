@@ -38,10 +38,10 @@ func NewGlmOcrClient(apiKey string, model string) *GlmOcrClient {
 }
 
 // Recognize 识别图片
-func (c *GlmOcrClient) Recognize(ctx context.Context, imageURL string) (*GlmOcrResponse, error) {
+func (c *GlmOcrClient) Recognize(ctx context.Context, image string) (*GlmOcrResponse, error) {
 	reqBody := &GlmOcrRequest{
 		Model: c.model,
-		File:  imageURL,
+		File:  image,
 	}
 
 	bodyBytes, err := json.Marshal(reqBody)
