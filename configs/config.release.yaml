@@ -1,17 +1,17 @@
 # PG数据库配置
 Database:
-  Enable: true
-  User: czwd
-  Password: czwdb61QSJeGIS
-  Host: 139.159.162.189
-  Port: 5001
-  Database: "smart-light-dev"
+  Enable: false
+  User:
+  Password:
+  Host:
+  Port:
+  Database:
 
 # Redis配置
 Redis:
-  Enable: true
-  Addr: 139.159.162.189:1337
-  Password: czwd@2023
+  Enable: false
+  Addr:
+  Password:
   db: 0
 
 # Gin配置

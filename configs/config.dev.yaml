@@ -1,16 +1,16 @@
 # PG数据库配置
 Database:
   Enable: false
-  User: 
-  Password: 
-  Host: 
-  Port: 
+  User:
+  Password:
+  Host:
+  Port:
   Database: ""
 
 # Redis配置
 Redis:
   Enable: false
-  Addr: 
+  Addr:
   Password:
   db: 0
 
@@ -18,7 +18,7 @@ Redis:
 Gin:
   Enable: true
   Host: 0.0.0.0
-  Port: 4873
+  Port: 8080
   Log: #gin访问日志，是否写到文件
     Enable: false
     Path: "./log/access.log"
