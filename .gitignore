@@ -40,3 +40,6 @@ temp/
 
 # Dependency directories (uncomment if vendoring)
 # vendor/
+
+# config
+configs/
