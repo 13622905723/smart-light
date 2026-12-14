@@ -1,0 +1,140 @@
+basePath: /
+definitions:
+  response.Result:
+    properties:
+      code:
+        example: 0
+        type: integer
+      data: {}
+      message:
+        example: 请求成功
+        type: string
+    type: object
+  types.AsrRequest:
+    properties:
+      file_url:
+        example: https://example.com/audio.wav
+        type: string
+      language_hints:
+        example:
+        - zh
+        items:
+          type: string
+        type: array
+    required:
+    - file_url
+    type: object
+  types.AsrResponse:
+    properties:
+      duration_ms:
+        example: 3834
+        type: integer
+      text:
+        example: 你好世界
+        type: string
+    type: object
+  types.OcrRequest:
+    properties:
+      image_url:
+        description: 图片URL，支持PNG/JPG/WEBP
+        example: https://example.com/image.png
+        type: string
+    type: object
+  types.OcrResponse:
+    properties:
+      text:
+        description: 识别出的文本
+        example: 这是识别出的文字内容
+        type: string
+    type: object
+host: 127.0.0.1:4873
+info:
+  contact: {}
+  description: 智能灯API文档。<br/><br/> <b>注意：开发和生产环境不支持调用测试，只查看文档。</b>
+  title: 智能灯API文档
+  version: 0.0.1版本
+paths:
+  /api/v1/asr/realtime:
+    get:
+      description: 通过WebSocket实时识别语音流，首条TextMessage传递JSON初始化参数
+      responses: {}
+      summary: 实时语音转文本
+      tags:
+      - asr语音识别
+  /api/v1/asr/transcribe:
+    post:
+      description: 提交音频文件进行语音识别转文本
+      parameters:
+      - description: 语音识别请求
+        in: body
+        name: param
+        required: true
+        schema:
+          $ref: '#/definitions/types.AsrRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Result'
+            - properties:
+                data:
+                  $ref: '#/definitions/types.AsrResponse'
+              type: object
+      summary: 语音转文本
+      tags:
+      - asr语音识别
+  /api/v1/ocr/recognize:
+    post:
+      consumes:
+      - application/json
+      description: 传图片URL，识别并提取图片中的文字内容。
+      parameters:
+      - description: 识别请求
+        in: body
+        name: param
+        required: true
+        schema:
+          $ref: '#/definitions/types.OcrRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 识别成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Result'
+            - properties:
+                data:
+                  $ref: '#/definitions/types.OcrResponse'
+              type: object
+      summary: 图片文字识别
+      tags:
+      - ocr文字识别
+  /api/v1/ocr/recognize_upload:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 直接上传图片文件，识别并提取图片中的文字内容。
+      parameters:
+      - description: 图片文件
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 识别成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Result'
+            - properties:
+                data:
+                  $ref: '#/definitions/types.OcrResponse'
+              type: object
+      summary: 图片文字识别（上传图片）
+      tags:
+      - ocr文字识别
+swagger: "2.0"

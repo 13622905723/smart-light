@@ -1,0 +1,48 @@
+# PG数据库配置
+Database:
+  Enable: false
+  User:
+  Password:
+  Host:
+  Port:
+  Database:
+
+# Redis配置
+Redis:
+  Enable: false
+  Addr:
+  Password:
+  db: 0
+
+# Gin配置
+Gin:
+  Enable: true
+  Host: 0.0.0.0
+  Port: 4873
+  Log: #gin访问日志，是否写到文件
+    Enable: false
+    Path: "./log/access.log"
+    MaxSize: 50 # 单个日志文件最大尺寸(MB)
+    MaxBackups: 5 # 最多保留 5 个备用日志文件
+    MaxAge: 30 # 最多保留 30 天日志文件
+    Compress: false # 是否压缩日志文件
+
+#jwt 配置
+Jwt:
+  Enable: false
+  AccessSecret: "access-secret-key-smart-light"
+  RefreshSecret: "refresh-secret-key-smart-light"
+
+#日志配置
+Log:
+  Enable: true
+  Path: "./log/logger.log"
+  MaxSize: 50 # 单个日志文件最大尺寸(MB)
+  MaxBackups: 5 # 最多保留 5 个备用日志文件
+  MaxAge: 30 # 最多保留 30 天日志文件
+  Compress: false # 是否压缩日志文件
+
+#Casbin配置
+Casbin:
+  Enable: true
+  ModelPath: "./configs/rbac_model.conf"

@@ -1,0 +1,223 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "智能灯API文档。\u003cbr/\u003e\u003cbr/\u003e \u003cb\u003e注意：开发和生产环境不支持调用测试，只查看文档。\u003c/b\u003e",
+        "title": "智能灯API文档",
+        "contact": {},
+        "version": "0.0.1版本"
+    },
+    "host": "127.0.0.1:4873",
+    "basePath": "/",
+    "paths": {
+        "/api/v1/asr/realtime": {
+            "get": {
+                "description": "通过WebSocket实时识别语音流，首条TextMessage传递JSON初始化参数",
+                "tags": [
+                    "asr语音识别"
+                ],
+                "summary": "实时语音转文本",
+                "responses": {}
+            }
+        },
+        "/api/v1/asr/transcribe": {
+            "post": {
+                "description": "提交音频文件进行语音识别转文本",
+                "tags": [
+                    "asr语音识别"
+                ],
+                "summary": "语音转文本",
+                "parameters": [
+                    {
+                        "description": "语音识别请求",
+                        "name": "param",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/types.AsrRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Result"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/types.AsrResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ocr/recognize": {
+            "post": {
+                "description": "传图片URL，识别并提取图片中的文字内容。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ocr文字识别"
+                ],
+                "summary": "图片文字识别",
+                "parameters": [
+                    {
+                        "description": "识别请求",
+                        "name": "param",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/types.OcrRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "识别成功",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Result"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/types.OcrResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ocr/recognize_upload": {
+            "post": {
+                "description": "直接上传图片文件，识别并提取图片中的文字内容。",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ocr文字识别"
+                ],
+                "summary": "图片文字识别（上传图片）",
+                "parameters": [
+                    {
+                        "type": "file",
+                        "description": "图片文件",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "识别成功",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Result"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/types.OcrResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "response.Result": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "integer",
+                    "example": 0
+                },
+                "data": {},
+                "message": {
+                    "type": "string",
+                    "example": "请求成功"
+                }
+            }
+        },
+        "types.AsrRequest": {
+            "type": "object",
+            "required": [
+                "file_url"
+            ],
+            "properties": {
+                "file_url": {
+                    "type": "string",
+                    "example": "https://example.com/audio.wav"
+                },
+                "language_hints": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "zh"
+                    ]
+                }
+            }
+        },
+        "types.AsrResponse": {
+            "type": "object",
+            "properties": {
+                "duration_ms": {
+                    "type": "integer",
+                    "example": 3834
+                },
+                "text": {
+                    "type": "string",
+                    "example": "你好世界"
+                }
+            }
+        },
+        "types.OcrRequest": {
+            "type": "object",
+            "properties": {
+                "image_url": {
+                    "description": "图片URL，支持PNG/JPG/WEBP",
+                    "type": "string",
+                    "example": "https://example.com/image.png"
+                }
+            }
+        },
+        "types.OcrResponse": {
+            "type": "object",
+            "properties": {
+                "text": {
+                    "description": "识别出的文本",
+                    "type": "string",
+                    "example": "这是识别出的文字内容"
+                }
+            }
+        }
+    }
+}

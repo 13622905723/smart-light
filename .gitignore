@@ -1,0 +1,45 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+
+# Coverage
+*.out
+
+# IDE
+.vscode/
+.idea/
+.qoder/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+log/
+upload/
+
+# Media (time-limited local copies to avoid; server uses URLs)
+*.mp4
+*.mp3
+*.wav
+*.avi
+*.mkv
+*.mov
+*.amr
+
+# Temp
+tmp/
+temp/
+
+# Dependency directories (uncomment if vendoring)
+# vendor/
+
+# config
+configs/
