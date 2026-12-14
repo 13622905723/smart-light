@@ -46,27 +46,3 @@ Log:
 Casbin:
   Enable: true
   ModelPath: "./configs/rbac_model.conf"
-
-#GLM OCR配置
-GlmOcr:
-  Enable: true
-  ApiKey: "8728a08949424d27983fa035e6c47453.UwZT9hUoaXTOurAz"
-  Model: "glm-ocr"
-
-#GLM Vision配置
-GlmVision:
-  Enable: false
-  ApiKey: "8728a08949424d27983fa035e6c47453.UwZT9hUoaXTOurAz"
-  Model: "glm-5v-turbo"
-
-#FunASR配置
-FunAsr:
-  Enable: true
-  ApiKey: "sk-6877b9e0eecf43b39aebed4976d631a1"
-  Model: "fun-asr"
-
-#FunASR Realtime配置
-FunAsrRealtime:
-  Enable: true
-  ApiKey: "sk-6877b9e0eecf43b39aebed4976d631a1"
-  Model: "fun-asr-realtime"
